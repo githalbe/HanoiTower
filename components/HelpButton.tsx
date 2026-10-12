@@ -102,21 +102,21 @@ export default function HelpButton() {
               게임 방법<En>How to play</En>
             </h3>
             <p className="mb-1.5">
-              먼저 게임판 위 <b className="font-semibold text-ink">Player</b> 칸에 이름을 등록합니다. 다 풀면 이 이름으로
+              위쪽 조작은 ① 방식 → ② Player → ③ 원반 수 → ④ 준비 순서입니다. 먼저 ② <b className="font-semibold text-ink">Player</b> 칸에 이름을 등록합니다. 다 풀면 이 이름으로
               랭킹에 바로 올라갑니다.
               <EnLine>
-                First register your name in the Player box above the board. When you solve the puzzle, your record goes
+                The controls at the top go in order: ① Mode → ② Player → ③ Discs → ④ Ready. First register your name in ② Player. When you solve the puzzle, your record goes
                 to the ranking under that name.
               </EnLine>
             </p>
             <p className="mb-1.5">
-              상태 칸의 <b className="font-semibold text-ink">[준비]</b>를 누르면 Ready 5부터 세고, 0이 되면 시간이
+              ④ <b className="font-semibold text-ink">[준비]</b>를 누르면 Ready 5부터 세고, 0이 되면 시간이
               흐르며 게임이 시작됩니다. 원반을 옮긴 뒤에는 같은 자리가 <b className="font-semibold text-ink">[처음부터]</b>로
-              바뀌어 누르면 새로 시작합니다. 게임 중에 왼쪽 위 <b className="font-semibold text-ink">[중지]</b>를 누르면 시간이 멈추고
+              바뀌어 누르면 새로 시작합니다. 게임 중에는 그 옆 <b className="font-semibold text-ink">[중지]</b>를 누르면 시간이 멈추고
               [준비] 상태로 돌아갑니다(기록은 남지 않습니다).
               <EnLine>
-                Press [Ready] in the Status box to count down from 5; at 0 the clock starts. After your first move the
-                same button becomes [Restart]. Press [Stop] at the top left during a game to stop the clock and go back
+                Press ④ [Ready] to count down from 5; at 0 the clock starts. After your first move the
+                same button becomes [Restart]. Press [Stop] next to it during a game to stop the clock and go back
                 to [Ready] (no record is kept).
               </EnLine>
             </p>

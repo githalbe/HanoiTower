@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import DuelPanel from './DuelPanel';
 import Leaderboard, { type Result } from './Leaderboard';
 import { Button, En, EnLine, Seg, SegButton, labelText } from './ui';
@@ -53,7 +53,7 @@ interface Game {
   // 눌러 둔 이동을 차례로 처리한다. 앞 이동이 끝나기 전에 다음 숫자를 눌러도 잃지 않는다
   queue: Promise<void>;
   pending: number;
-  // 상태 칸의 [준비] 를 눌렀는지. 누르기 전에는 원반을 옮길 수 없다
+  // ④ [준비] 를 눌렀는지. 누르기 전에는 원반을 옮길 수 없다
   started: boolean;
   // 시작 전 세는 수. 5 → 1 동안은 못 옮기고, 0 이 되면 시간이 가기 시작한다. 다 세면 null
   ready: number | null;
@@ -250,7 +250,7 @@ export default function HanoiGame() {
     say(
       null,
       ['먼저 Player 이름을 등록해 주세요', 'Register your Player name first'],
-      ['게임판 위 이름 칸에 적고 [등록]을 눌러 주세요', 'Type it in the name box above the board and press [Save]'],
+      ['위쪽 ② Player 칸에 이름을 적고 [등록]을 눌러 주세요', 'Type your name in ② Player at the top and press [Save]'],
     );
     requestAnimationFrame(() => nameInput.current?.focus());
     return true;
@@ -323,7 +323,7 @@ export default function HanoiGame() {
     redraw();
   }
 
-  // 상태 칸의 [처음부터]: 판을 처음으로 돌리고 바로 Ready 부터 다시 센다
+  // ④ [처음부터]: 판을 처음으로 돌리고 바로 Ready 부터 다시 센다
   function restart() {
     build(game.current.n);
     if (!needPlayer()) startCountdown();
@@ -348,7 +348,7 @@ export default function HanoiGame() {
       say(
         null,
         ['먼저 [준비]를 눌러 주세요', 'Press [Ready] first'],
-        ['상태 칸의 [준비]를 누르면 Ready 5부터 세요', 'Press [Ready] in the Status box to count down from 5'],
+        ['위쪽 ④ [준비]를 누르면 Ready 5부터 세요', 'Press ④ [Ready] at the top to count down from 5'],
       );
       return true;
     }
@@ -591,7 +591,7 @@ export default function HanoiGame() {
 
   const best = minMoves(n);
   const done = isDone(g);
-  // 상태 칸의 버튼: 준비 → (Ready 5…0) → 진행 중 → 원반을 옮기면 처음부터
+  // ④ 버튼: 준비 → (Ready 5…0) → 진행 중 → 원반을 옮기면 처음부터
   let status: { label: Text2; onClick?: () => void };
   if (mode === 'duel') {
     if (duel.phase === 'done') status = { label: duel.result?.win ? ['승리', 'Win'] : ['패배', 'Lose'] };
@@ -604,7 +604,7 @@ export default function HanoiGame() {
   else if (waiting(g)) status = { label: ['준비 중', 'Get ready'] };
   else status = { label: ['진행 중', 'Playing'] };
   const statusTitle: Text2 =
-    done && mode === 'solo' ? (g.moves === best ? ['최적 풀이', 'Perfect'] : ['완성', 'Solved']) : ['상태', 'Status'];
+    done && mode === 'solo' ? (g.moves === best ? ['최적 풀이', 'Perfect'] : ['완성', 'Solved']) : ['시작', 'Start'];
   // 진행 중(Ready 를 세는 동안 포함)에만 [중지]를 보인다
   const running =
     mode === 'duel' ? duel.phase === 'playing' && !g.locked : g.started && !done && !g.auto;
@@ -643,26 +643,129 @@ export default function HanoiGame() {
     };
   }
 
-  const readout = [
-    {
-      k: ['원반 수', 'Discs'] as Text2,
-      v: (
-        <select
-          value={n}
-          onChange={(e) => changeCount(+e.target.value)}
-          disabled={countLocked}
-          aria-label="원반 수"
-          // 16px 보다 작으면 아이폰이 고를 때 화면을 확대한다
-          className="w-full cursor-pointer rounded-[3px] border border-line bg-panel py-0.5 pr-1 pl-2 font-mono text-base text-ink focus-visible:outline-2 focus-visible:outline-brass disabled:cursor-default disabled:opacity-70 sm:w-auto sm:text-[18px]"
+  // ── 시작 순서대로 한곳에 모은 조작: ① 방식 → ② Player → ③ 원반 수 → ④ 준비(상태)
+  const modeTabs = (
+    <Seg label="게임 방식" role="tablist">
+      {(
+        [
+          ['solo', '혼자 하기', 'Solo'],
+          ['duel', '둘이 하기', 'Duel'],
+        ] as const
+      ).map(([m, label, en]) => (
+        <SegButton
+          key={m}
+          role="tab"
+          selected={mode === m}
+          aria-selected={mode === m}
+          onClick={() => switchMode(m)}
+          className="flex-1 px-3 font-sans text-sm whitespace-nowrap sm:flex-none"
         >
-          {DISC_COUNTS.map((c) => (
-            <option key={c} value={c}>
-              {c}개
-            </option>
-          ))}
-        </select>
-      ),
-    },
+          {label}
+          <En>{en}</En>
+        </SegButton>
+      ))}
+    </Seg>
+  );
+
+  const playerBox = editingName ? (
+    <form
+      className="flex items-center gap-1.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        savePlayer();
+      }}
+    >
+      <input
+        id="playerName"
+        ref={nameInput}
+        value={nameDraft}
+        onChange={(e) => setNameDraft(e.target.value)}
+        maxLength={16}
+        placeholder="이름 / Name"
+        autoComplete="nickname"
+        enterKeyHint="done"
+        aria-label="Player 이름"
+        // 16px 보다 작으면 아이폰이 입력할 때 화면을 확대한다
+        className="w-full min-w-0 flex-1 rounded-[3px] border border-line bg-panel px-2 py-[5px] text-base text-ink focus:outline-2 focus:-outline-offset-1 focus:outline-brass sm:w-36 sm:flex-none"
+      />
+      <Button variant="primary" type="submit" className="shrink-0 px-2.5 py-1">
+        등록
+        <En>Save</En>
+      </Button>
+      {player && (
+        <Button
+          type="button"
+          className="shrink-0 px-2.5 py-1"
+          onClick={() => {
+            setNameDraft(player);
+            setEditingName(false);
+          }}
+        >
+          취소
+          <En>Cancel</En>
+        </Button>
+      )}
+    </form>
+  ) : (
+    <div className="flex h-[38px] items-center gap-2">
+      <b className="min-w-0 truncate text-[17px] font-semibold text-ink">{player}</b>
+      <button
+        type="button"
+        onClick={() => {
+          setEditingName(true);
+          requestAnimationFrame(() => nameInput.current?.select());
+        }}
+        className="shrink-0 cursor-pointer rounded-[3px] px-1.5 py-0.5 text-[12px] text-ink-3 underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-brass"
+      >
+        변경
+        <En>Edit</En>
+      </button>
+    </div>
+  );
+
+  const discSelect = (
+    <select
+      value={n}
+      onChange={(e) => changeCount(+e.target.value)}
+      disabled={countLocked}
+      aria-label="원반 수"
+      // 16px 보다 작으면 아이폰이 고를 때 화면을 확대한다
+      className="h-[38px] w-24 cursor-pointer rounded-[3px] border border-line bg-panel pr-1 pl-2 font-mono text-base text-ink focus-visible:outline-2 focus-visible:outline-brass disabled:cursor-default disabled:opacity-70"
+    >
+      {DISC_COUNTS.map((c) => (
+        <option key={c} value={c}>
+          {c}개
+        </option>
+      ))}
+    </select>
+  );
+
+  // 진행 중에는 칸 이름에 상태(준비 중·진행 중)를 띄우고 버튼은 [중지]가 된다
+  const startBox = running ? (
+    <Button onClick={stopGame} className="h-[38px] w-full px-3 py-0 text-[15px]/[1.5] whitespace-nowrap sm:w-auto">
+      중지
+      <En>Stop</En>
+    </Button>
+  ) : (
+    <Button
+      variant={status.onClick ? 'primary' : 'default'}
+      disabled={!status.onClick}
+      onClick={status.onClick}
+      className="h-[38px] w-full px-3 py-0 text-[15px]/[1.5] whitespace-nowrap disabled:text-ink-2 disabled:opacity-100 sm:w-auto"
+    >
+      {status.label[0]}
+      <En>{status.label[1]}</En>
+    </Button>
+  );
+
+  const steps: { no: number; k: Text2; v: ReactNode; className: string; strong?: boolean }[] = [
+    { no: 1, k: ['방식', 'Mode'], v: modeTabs, className: 'col-span-2 sm:col-span-1' },
+    { no: 2, k: ['Player', 'Player'], v: playerBox, className: 'col-span-2 sm:col-span-1' },
+    { no: 3, k: ['원반 수', 'Discs'], v: discSelect, className: '' },
+    { no: 4, k: running ? status.label : statusTitle, v: startBox, className: 'min-w-0', strong: done || running },
+  ];
+
+  const readout = [
     {
       k: ['이동 횟수', 'Moves'] as Text2,
       v: (
@@ -680,48 +783,26 @@ export default function HanoiGame() {
         </>
       ),
     },
-    {
-      k: statusTitle,
-      v: (
-        <Button
-          variant={status.onClick ? 'primary' : 'default'}
-          disabled={!status.onClick}
-          onClick={status.onClick}
-          className="w-full px-3 py-1 text-[15px]/[1.5] disabled:text-ink-2 disabled:opacity-100 sm:w-auto"
-        >
-          {status.label[0]}
-          <En>{status.label[1]}</En>
-        </Button>
-      ),
-    },
   ];
-  // 폰에서는 2×2, 넓으면 한 줄에 넷
-  const cellBorder = ['', 'border-l', 'border-t sm:border-t-0 sm:border-l', 'border-l border-t sm:border-t-0'];
 
   return (
     <>
       <div className="flex flex-col gap-3">
-        <div className="flex">
-          <Seg label="게임 방식" role="tablist">
-            {(
-              [
-                ['solo', '혼자 하기', 'Solo'],
-                ['duel', '둘이 하기', 'Duel'],
-              ] as const
-            ).map(([m, label, en]) => (
-              <SegButton
-                key={m}
-                role="tab"
-                selected={mode === m}
-                aria-selected={mode === m}
-                onClick={() => switchMode(m)}
-                className="px-4 font-sans text-sm"
-              >
-                {label}
-                <En>{en}</En>
-              </SegButton>
-            ))}
-          </Seg>
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-3.5 rounded border border-line bg-panel px-3.5 py-3.5 shadow-[0_1px_0_var(--shadow)] sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:items-end sm:gap-x-5 sm:px-[18px]">
+          {steps.map((st) => (
+            <div key={st.no} className={cn('flex min-w-0 flex-col gap-1.5', st.className)}>
+              <span className={cn(labelText, 'flex items-center gap-1.5', st.strong && 'font-semibold text-brass')}>
+                <span className="flex size-4 items-center justify-center rounded-full border border-brass text-[9px] leading-none text-brass">
+                  {st.no}
+                </span>
+                <span>
+                  {st.k[0]}
+                  {st.k[0] !== st.k[1] && <En>{st.k[1]}</En>}
+                </span>
+              </span>
+              {st.v}
+            </div>
+          ))}
         </div>
         {mode === 'duel' && (
           <DuelPanel duel={duel} lobby={lobby} player={player} discs={n} needPlayer={needPlayer} />
@@ -730,84 +811,17 @@ export default function HanoiGame() {
 
       <div className="rounded border border-line bg-panel px-3 pt-3 shadow-[0_1px_0_var(--shadow)] sm:px-[18px] sm:pt-[18px]">
         {/* 시작 카운트다운. 자리를 늘 비워 두어 숫자가 나타나고 사라져도 게임판이 움직이지 않는다 */}
-        <div className="mb-1.5 flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <div className="flex h-7 items-center gap-2" aria-live="polite">
-            {running && (
-              <Button onClick={stopGame} className="px-2.5 py-0.5 text-[13px]/[1.5]">
-                중지
-                <En>Stop</En>
-              </Button>
-            )}
-            {g.ready !== null && (
-              <span
-                key={g.ready}
-                className={cn(
-                  'animate-pop rounded-[3px] border border-brass px-2 font-mono text-[13px] leading-[22px] tabular-nums',
-                  g.ready > 0 ? 'text-brass' : 'bg-brass font-semibold text-panel',
-                )}
-              >
-                {g.ready > 0 ? `Ready : ${g.ready}` : 'Start!'}
-              </span>
-            )}
-          </div>
-          {editingName ? (
-            <form
-              className="flex items-center gap-1.5"
-              onSubmit={(e) => {
-                e.preventDefault();
-                savePlayer();
-              }}
-            >
-              <label htmlFor="playerName" className="font-mono text-[13px] text-ink-2">
-                Player :
-              </label>
-              <input
-                id="playerName"
-                ref={nameInput}
-                value={nameDraft}
-                onChange={(e) => setNameDraft(e.target.value)}
-                maxLength={16}
-                placeholder="이름 / Name"
-                autoComplete="nickname"
-                enterKeyHint="done"
-                // 16px 보다 작으면 아이폰이 입력할 때 화면을 확대한다
-                className="w-28 rounded-[3px] border border-line bg-panel px-2 py-0.5 text-base text-ink focus:outline-2 focus:-outline-offset-1 focus:outline-brass"
-              />
-              <Button variant="primary" type="submit" className="px-2.5 py-0.5">
-                등록
-                <En>Save</En>
-              </Button>
-              {player && (
-                <Button
-                  type="button"
-                  className="px-2.5 py-0.5"
-                  onClick={() => {
-                    setNameDraft(player);
-                    setEditingName(false);
-                  }}
-                >
-                  취소
-                  <En>Cancel</En>
-                </Button>
+        <div className="mb-1.5 flex h-7 items-center" aria-live="polite">
+          {g.ready !== null && (
+            <span
+              key={g.ready}
+              className={cn(
+                'animate-pop rounded-[3px] border border-brass px-2 font-mono text-[13px] leading-[22px] tabular-nums',
+                g.ready > 0 ? 'text-brass' : 'bg-brass font-semibold text-panel',
               )}
-            </form>
-          ) : (
-            <div className="flex items-center gap-2 font-mono text-[13px] text-ink-2">
-              <span>
-                Player : <b className="font-sans text-[15px] font-semibold text-ink">{player}</b>
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingName(true);
-                  requestAnimationFrame(() => nameInput.current?.select());
-                }}
-                className="cursor-pointer rounded-[3px] px-1.5 py-0.5 font-sans text-[12px] text-ink-3 underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-brass"
-              >
-                변경
-                <En>Edit</En>
-              </button>
-            </div>
+            >
+              {g.ready > 0 ? `Ready : ${g.ready}` : 'Start!'}
+            </span>
           )}
         </div>
         <div
@@ -876,21 +890,14 @@ export default function HanoiGame() {
           ))}
           {g.bubble && <ErrorBubble bubble={g.bubble} bottom={PLINTH + rodH + 16} stageH={stageH} />}
         </div>
-        <div className="grid grid-cols-2 border-t border-line bg-panel sm:grid-cols-4">
+        <div className="grid grid-cols-2 border-t border-line bg-panel">
           {readout.map((c, i) => (
-            <div key={i} className={cn('px-3 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5', cellBorder[i])}>
-              <div className={cn(labelText, i === 3 && done && 'font-semibold text-brass')}>
+            <div key={i} className={cn('px-3 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5', i > 0 && 'border-l')}>
+              <div className={labelText}>
                 {c.k[0]}
                 <En>{c.k[1]}</En>
               </div>
-              <div
-                className={cn(
-                  'mt-0.5 font-mono text-lg leading-tight text-ink tabular-nums sm:text-[22px]',
-                  i === 3 && 'pt-0.5 font-sans',
-                )}
-              >
-                {c.v}
-              </div>
+              <div className="mt-0.5 font-mono text-lg leading-tight text-ink tabular-nums sm:text-[22px]">{c.v}</div>
             </div>
           ))}
         </div>
