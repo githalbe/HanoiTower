@@ -644,6 +644,8 @@ export default function HanoiGame() {
   }
 
   // ── 시작 순서대로 한곳에 모은 조작: ① 방식 → ② Player → ③ 원반 수 → ④ 준비(상태)
+  // 폭에 따라 줄을 바꾼다: 휴대폰은 ①·②·(③④) 세 줄, 중간 폭(sm~lg)은 (①②)·(③④) 두 줄, 넓으면(lg) 한 줄.
+  // 네 칸을 한 줄에 두려면 상자 안쪽이 700px 가까이 있어야 해, 중간 폭에서 한 줄로 두면 ②와 ③이 포개졌다.
   const modeTabs = (
     <Seg label="게임 방식" role="tablist">
       {(
@@ -686,7 +688,7 @@ export default function HanoiGame() {
         enterKeyHint="done"
         aria-label="Player 이름"
         // 16px 보다 작으면 아이폰이 입력할 때 화면을 확대한다
-        className="w-full min-w-0 flex-1 rounded-[3px] border border-line bg-panel px-2 py-[5px] text-base text-ink focus:outline-2 focus:-outline-offset-1 focus:outline-brass sm:w-36 sm:flex-none"
+        className="w-full min-w-0 flex-1 rounded-[3px] border border-line bg-panel px-2 py-[5px] text-base text-ink focus:outline-2 focus:-outline-offset-1 focus:outline-brass"
       />
       <Button variant="primary" type="submit" className="shrink-0 px-2.5 py-1">
         등록
@@ -788,7 +790,7 @@ export default function HanoiGame() {
   return (
     <>
       <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-3.5 rounded border border-line bg-panel px-3.5 py-3.5 shadow-[0_1px_0_var(--shadow)] sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:items-end sm:gap-x-5 sm:px-[18px]">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-3.5 rounded border border-line bg-panel px-3.5 py-3.5 shadow-[0_1px_0_var(--shadow)] sm:items-end sm:gap-x-5 sm:px-[18px] lg:grid-cols-[auto_minmax(0,1fr)_auto_auto]">
           {steps.map((st) => (
             <div key={st.no} className={cn('flex min-w-0 flex-col gap-1.5', st.className)}>
               <span className={cn(labelText, 'flex items-center gap-1.5', st.strong && 'font-semibold text-brass')}>
