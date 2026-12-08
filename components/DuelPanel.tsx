@@ -107,10 +107,10 @@ export default function DuelPanel({ duel, lobby, player, discs, needPlayer }: Pr
             방 코드로 하기<span className="font-sans text-[13px] font-normal text-ink-3"> / Play with a room code</span>
           </h3>
           <p>
-            방을 만들어 코드를 친구에게 알려 주거나, 받은 코드로 들어가세요. 둘이 같이 Ready 5부터 세고 먼저 다 옮긴 사람이 이겨요.
+            방을 만들어 코드를 친구에게 알려 주거나, 받은 코드로 들어가세요. 둘이 같이 Ready 3부터 세고 먼저 다 옮긴 사람이 이겨요.
             <EnLine>
               Create a room and share the code with a friend, or join with a code you received. You both count down
-              from Ready 5, and whoever finishes first wins.
+              from Ready 3, and whoever finishes first wins.
             </EnLine>
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -217,8 +217,8 @@ export default function DuelPanel({ duel, lobby, player, discs, needPlayer }: Pr
                 <En>Start match</En>
               </Button>
               <span className="text-ink-3">
-                원반 수를 고른 뒤 누르면 둘 다 Ready 5부터 셉니다.
-                <EnLine>Pick the number of discs, then press it; you both count down from Ready 5.</EnLine>
+                원반 수를 고른 뒤 누르면 둘 다 Ready 3부터 셉니다.
+                <EnLine>Pick the number of discs, then press it; you both count down from Ready 3.</EnLine>
               </span>
             </>
           ) : (

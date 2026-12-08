@@ -110,12 +110,12 @@ export default function HelpButton() {
               </EnLine>
             </p>
             <p className="mb-1.5">
-              ④ <b className="font-semibold text-ink">[준비]</b>를 누르면 Ready 5부터 세고, 0이 되면 시간이
+              ④ <b className="font-semibold text-ink">[준비]</b>를 누르면 Ready 3부터 세고, 0이 되면 시간이
               흐르며 게임이 시작됩니다. 원반을 옮긴 뒤에는 같은 자리가 <b className="font-semibold text-ink">[처음부터]</b>로
               바뀌어 누르면 새로 시작합니다. 게임 중에는 그 옆 <b className="font-semibold text-ink">[중지]</b>를 누르면 시간이 멈추고
               [준비] 상태로 돌아갑니다(기록은 남지 않습니다).
               <EnLine>
-                Press ④ [Ready] to count down from 5; at 0 the clock starts. After your first move the
+                Press ④ [Ready] to count down from 3; at 0 the clock starts. After your first move the
                 same button becomes [Restart]. Press [Stop] next to it during a game to stop the clock and go back
                 to [Ready] (no record is kept).
               </EnLine>
@@ -153,12 +153,12 @@ export default function HelpButton() {
             </p>
             <p>
               방 코드로도 할 수 있습니다. [둘이 하기]에서 한 사람이 [방 만들기]를 누르고 나온 숫자 4자리를 친구에게 알려 줍니다. 친구는 그 코드를
-              넣고 [참가]를 누릅니다. 방장이 원반 수를 고르고 [대결 시작]을 누르면 둘 다 Ready 5부터 세고, 먼저 다 옮긴
+              넣고 [참가]를 누릅니다. 방장이 원반 수를 고르고 [대결 시작]을 누르면 둘 다 Ready 3부터 세고, 먼저 다 옮긴
               사람이 이깁니다. 대결 중에 [중지]를 누르거나 나가면 집니다. 대결 기록은 랭킹에 올라가지 않습니다.
               <EnLine>
                 In [Duel], one player presses [Create room] and shares the 4-digit code. The friend enters the code and
                 presses [Join]. The host picks the number of discs and presses [Start match]; both count down from
-                Ready 5 and whoever finishes first wins. Pressing [Stop] or leaving during a match is a loss. Duel
+                Ready 3 and whoever finishes first wins. Pressing [Stop] or leaving during a match is a loss. Duel
                 records are not added to the ranking.
               </EnLine>
             </p>

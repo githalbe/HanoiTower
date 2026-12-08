@@ -55,7 +55,7 @@ interface Game {
   pending: number;
   // ④ [준비] 를 눌렀는지. 누르기 전에는 원반을 옮길 수 없다
   started: boolean;
-  // 시작 전 세는 수. 5 → 1 동안은 못 옮기고, 0 이 되면 시간이 가기 시작한다. 다 세면 null
+  // 시작 전 세는 수. 3 → 1 동안은 못 옮기고, 0 이 되면 시간이 가기 시작한다. 다 세면 null
   ready: number | null;
   // 둘이 하기에서 승부가 나면 더는 못 옮기게 잠근다
   locked: boolean;
@@ -93,7 +93,7 @@ function isDone(g: Game) {
   return g.pegs[1].length === g.n || g.pegs[2].length === g.n;
 }
 
-const READY_FROM = 5;
+const READY_FROM = 3;
 const NAME_KEY = 'hanoi-name';
 // 자동 풀이는 원반 3개짜리로만 보여 준다
 const AUTO_DISCS = 3;
@@ -339,7 +339,7 @@ export default function HanoiGame() {
       say(
         null,
         ['아직 시작 전이에요', 'Not started yet'],
-        ['방장이 [대결 시작]을 누르면 Ready 5부터 셉니다', 'Counts down from Ready 5 when the host presses [Start match]'],
+        ['방장이 [대결 시작]을 누르면 Ready 3부터 셉니다', 'Counts down from Ready 3 when the host presses [Start match]'],
       );
       return true;
     }
@@ -348,7 +348,7 @@ export default function HanoiGame() {
       say(
         null,
         ['먼저 [준비]를 눌러 주세요', 'Press [Ready] first'],
-        ['위쪽 ④ [준비]를 누르면 Ready 5부터 세요', 'Press ④ [Ready] at the top to count down from 5'],
+        ['위쪽 ④ [준비]를 누르면 Ready 3부터 세요', 'Press ④ [Ready] at the top to count down from 3'],
       );
       return true;
     }
@@ -591,7 +591,7 @@ export default function HanoiGame() {
 
   const best = minMoves(n);
   const done = isDone(g);
-  // ④ 버튼: 준비 → (Ready 5…0) → 진행 중 → 원반을 옮기면 처음부터
+  // ④ 버튼: 준비 → (Ready 3…0) → 진행 중 → 원반을 옮기면 처음부터
   let status: { label: Text2; onClick?: () => void };
   if (mode === 'duel') {
     if (duel.phase === 'done') status = { label: duel.result?.win ? ['승리', 'Win'] : ['패배', 'Lose'] };

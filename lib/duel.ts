@@ -7,7 +7,7 @@ import { supabase } from './supabase';
 // 둘이 하기. 서버 없이 Supabase Realtime 채널 하나를 방으로 쓴다.
 //  - 누가 들어와 있는지는 presence 로, 시작·이동·완료는 broadcast 로 주고받는다
 //  - 먼저 들어온 사람이 방장이다. 방장이 나가면 남은 사람이 방장이 된다
-//  - 둘이 같은 순간 Ready 5 부터 세고, 먼저 다 옮긴 사람이 이긴다
+//  - 둘이 같은 순간 Ready 3 부터 세고, 먼저 다 옮긴 사람이 이긴다
 //  - 게임 중에 [중지]하거나, 나가거나, 연결이 끊기면 진 것으로 본다
 
 export type DuelPhase = 'off' | 'connecting' | 'waiting' | 'ready' | 'playing' | 'done';
