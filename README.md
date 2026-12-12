@@ -2,7 +2,7 @@
 
 하노이탑 게임. 맛앤잡 개인용 앱과 같은 Next.js + React + TypeScript + Tailwind v4 에 Supabase 랭킹을 붙였다.
 
-- Vercel: https://hanoitower-two.vercel.app
+- 주소: https://solarbang.kr/hanoi/ (게임방 안). 예전 주소 https://hanoitower-two.vercel.app 으로 오면 그리로 넘어간다(app/layout.tsx 의 MOVE_HOME)
 - GitHub Pages: https://githalbe.github.io/HanoiTower/
 
 ## 실행

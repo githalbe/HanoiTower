@@ -19,9 +19,15 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// 예전 주소(vercel.app)로 오면 게임방 안의 하노이탑으로 보낸다. 순위·대결은 같은 Supabase 를 써서 그대로 이어진다
+const MOVE_HOME = `if(location.hostname==='hanoitower-two.vercel.app')location.replace('https://solarbang.kr/hanoi/'+location.search+location.hash)`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko" className={`${gowun.variable} ${plexMono.variable} ${plexSans.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOVE_HOME }} />
+      </head>
       <body>{children}</body>
     </html>
   );
