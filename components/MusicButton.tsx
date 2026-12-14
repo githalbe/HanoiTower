@@ -5,18 +5,19 @@ import { CalmMusic } from '@/lib/calmMusic';
 import { cn } from '@/lib/utils';
 import { En } from './ui';
 
-const MUSIC_KEY = 'hanoi.music'; // 배경 음악을 껐으면 'off'
+const MUSIC_KEY = 'hanoi.music'; // 배경 음악을 켜 두었으면 'on'
 
-// 제목 오른쪽의 [음악]. 처음에는 켜져 있고, 브라우저가 막으므로 첫 터치·클릭·키 입력 때 소리가 난다
+// 제목 오른쪽의 [음악]. 처음에는 꺼져 있고, 누르면 켜진다.
+// 켜 둔 채 다시 들어오면 브라우저가 막으므로 첫 터치·클릭·키 입력 때 소리가 난다
 export default function MusicButton() {
   const music = useRef<CalmMusic | null>(null);
-  const [on, setOn] = useState(true);
+  const [on, setOn] = useState(false);
 
   useEffect(() => {
     const m = new CalmMusic();
     music.current = m;
-    let saved = true;
-    try { saved = localStorage.getItem(MUSIC_KEY) !== 'off'; } catch { /* 무시 */ }
+    let saved = false;
+    try { saved = localStorage.getItem(MUSIC_KEY) === 'on'; } catch { /* 무시 */ }
     m.setEnabled(saved, false);
     setOn(saved);
 
