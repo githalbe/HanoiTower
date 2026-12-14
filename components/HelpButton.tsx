@@ -137,6 +137,13 @@ export default function HelpButton() {
               [자동 풀이]를 누르면 원반 3개짜리를 푸는 모습을 보여 줍니다.
               <EnLine>[Auto-solve] shows how the 3-disc puzzle is solved.</EnLine>
             </p>
+            <p className="mt-1.5">
+              배경 음악은 화면을 처음 누르면 은은하게 흐릅니다. 제목 옆 ♪ 버튼으로 켜고 끌 수 있고, 고른 것은 기억합니다.
+              <EnLine>
+                Soft background music starts on your first tap. Turn it on or off with the ♪ button next to the title;
+                your choice is remembered.
+              </EnLine>
+            </p>
           </section>
 
           <section>

@@ -1,5 +1,6 @@
 import HanoiGame from '@/components/HanoiGame';
 import HelpButton from '@/components/HelpButton';
+import MusicButton from '@/components/MusicButton';
 import { EnLine } from '@/components/ui';
 
 export default function Home() {
@@ -12,7 +13,10 @@ export default function Home() {
             하노이탑
           </h1>
         </div>
-        <HelpButton />
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          <MusicButton />
+          <HelpButton />
+        </div>
       </header>
 
       <HanoiGame />
