@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { DISC_COUNTS, seconds } from '@/lib/hanoi';
-import { fetchTop, submitScore } from '@/lib/scores';
+import { RANK_LIMIT, fetchTop, submitScore } from '@/lib/scores';
 import { supabase, type Score } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import { Button, En, EnLine, Seg, SegButton, labelText } from './ui';
@@ -120,7 +120,8 @@ export default function Leaderboard({ discs, onDiscsChange, result, onSubmitted,
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
         <h2 id="boardTitle" className="font-serif text-[19px] font-bold">
           랭킹
-          <span className="font-sans text-[15px] font-normal text-ink-3"> / Ranking</span>
+          <span className="font-sans text-[15px] font-normal text-ink-3"> / Ranking</span>{' '}
+          <span className="font-mono text-[11px] font-normal text-ink-3">TOP {RANK_LIMIT}</span>
         </h2>
         <Seg label="랭킹 원반 수" role="tablist">
           {DISC_COUNTS.map((c) => (

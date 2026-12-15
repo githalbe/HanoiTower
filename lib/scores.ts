@@ -1,6 +1,6 @@
 import { supabase, type Score } from './supabase';
 
-export const RANK_LIMIT = 10;
+export const RANK_LIMIT = 5;
 
 // 적은 이동 → 빠른 시간 → 먼저 올린 순
 export async function fetchTop(discs: number): Promise<Score[]> {
