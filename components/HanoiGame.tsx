@@ -134,6 +134,8 @@ export default function HanoiGame() {
   const [, redraw] = useReducer((x: number) => x + 1, 0);
   const [mobile, setMobile] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  // 다 푼 뒤 결과와 순위 안내가 뜨는 자리. Leaderboard 가 채운다
+  const [noticeSlot, setNoticeSlot] = useState<HTMLDivElement | null>(null);
   const [rankDiscs, setRankDiscs] = useState(3);
   // 게임 전에 등록하는 Player 이름. 이 브라우저에 기억해 두고 랭킹에 이 이름으로 올린다
   const [player, setPlayer] = useState('');
@@ -811,7 +813,8 @@ export default function HanoiGame() {
         )}
       </div>
 
-      <div className="rounded border border-line bg-panel px-3 pt-3 shadow-[0_1px_0_var(--shadow)] sm:px-[18px] sm:pt-[18px]">
+      <div className="relative rounded border border-line bg-panel px-3 pt-3 shadow-[0_1px_0_var(--shadow)] sm:px-[18px] sm:pt-[18px]">
+        {mode === 'solo' && done && !g.usedAuto && <div ref={setNoticeSlot} className="absolute inset-x-2 top-2 z-60 sm:inset-x-3 sm:top-3" />}
         {/* 시작 카운트다운. 자리를 늘 비워 두어 숫자가 나타나고 사라져도 게임판이 움직이지 않는다 */}
         <div className="mb-1.5 flex h-7 items-center" aria-live="polite">
           {g.ready !== null && (
@@ -928,6 +931,7 @@ export default function HanoiGame() {
         result={result}
         onSubmitted={() => setResult(null)}
         player={player}
+        noticeSlot={noticeSlot}
       />
     </>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { DISC_COUNTS, seconds } from '@/lib/hanoi';
 import { RANK_LIMIT, fetchTop, submitScore } from '@/lib/scores';
 import { supabase, type Score } from '@/lib/supabase';
@@ -22,16 +23,19 @@ interface Props {
   onSubmitted: () => void;
   // 게임 전에 등록한 Player 이름. 완성하면 이 이름으로 바로 랭킹에 올린다
   player: string;
+  // 올린 결과와 순위를 띄울 자리(게임판 위). 랭킹 칸은 화면 아래에 있어 거기 띄우면 못 본다.
+  // 직접 푼 판이 끝나 있는 동안만 넘어온다. 새 판을 시작하면 안내도 사라진다
+  noticeSlot: HTMLElement | null;
 }
 
-export default function Leaderboard({ discs, onDiscsChange, result, onSubmitted, player }: Props) {
+export default function Leaderboard({ discs, onDiscsChange, result, onSubmitted, player, noticeSlot }: Props) {
   const [rows, setRows] = useState<Score[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [reload, setReload] = useState(0);
   const [myId, setMyId] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
-  const [notice, setNotice] = useState<{ text: string; en: string; failed: boolean } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; en: string; place?: string; placeEn?: string; failed: boolean } | null>(null);
   const sent = useRef<Result | null>(null);
 
   useEffect(() => {
@@ -57,6 +61,7 @@ export default function Leaderboard({ discs, onDiscsChange, result, onSubmitted,
 
   async function send(r: Result) {
     setSending(true);
+    setNotice(null);
     try {
       const res = await submitScore({ name: player, ...r });
       setMyId(res.id);
@@ -77,10 +82,10 @@ export default function Leaderboard({ discs, onDiscsChange, result, onSubmitted,
       // 5위 밖이면 표에 이름이 없으니 그 까닭도 알려 준다
       const out = res.place !== null && res.place > RANK_LIMIT;
       const place =
-        res.place === null ? '' : ` 지금 ${res.place}위예요${out ? `. 표에는 ${RANK_LIMIT}위까지만 보여요.` : '!'}`;
+        res.place === null ? '' : `지금 ${res.place}위예요${out ? `. 표에는 ${RANK_LIMIT}위까지만 보여요.` : '!'}`;
       const placeEn =
-        res.place === null ? '' : ` Current rank: #${res.place}${out ? ` (the table shows the top ${RANK_LIMIT}).` : '!'}`;
-      setNotice({ text: text + place, en: en + placeEn, failed: false });
+        res.place === null ? '' : `Current rank: #${res.place}${out ? ` (the table shows the top ${RANK_LIMIT}).` : '!'}`;
+      setNotice({ text, en, place, placeEn, failed: false });
       onSubmitted();
       if (discs === r.discs) setReload((n) => n + 1);
       else onDiscsChange(r.discs);
@@ -102,13 +107,6 @@ export default function Leaderboard({ discs, onDiscsChange, result, onSubmitted,
     send(result);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
-
-  // 올렸다는 안내는 잠시 뒤 치운다. 실패 안내는 다시 올릴 때까지 둔다
-  useEffect(() => {
-    if (!notice || notice.failed) return;
-    const id = setTimeout(() => setNotice(null), 8000);
-    return () => clearTimeout(id);
-  }, [notice]);
 
   let empty: [string, string] | null = null;
   if (!supabase) empty = ['랭킹 서버가 아직 연결되지 않았어요.', 'The ranking server is not connected yet.'];
@@ -150,17 +148,19 @@ export default function Leaderboard({ discs, onDiscsChange, result, onSubmitted,
         </EnLine>
       </div>
 
-      {notice && (
+      {notice && noticeSlot && createPortal(
         <div
           role="status"
           className={cn(
-            'mt-3.5 flex flex-wrap items-center gap-2 rounded-[3px] px-3.5 py-3 text-sm/[1.6]',
-            notice.failed ? 'bg-panel-2 text-danger' : 'bg-panel-2 text-ink-2',
+            'flex animate-pop flex-wrap items-center gap-2 rounded-[3px] border bg-panel px-3.5 py-2.5 text-[13px]/[1.5] shadow-[0_6px_16px_var(--shadow)] sm:text-sm/[1.6]',
+            notice.failed ? 'border-danger text-danger' : 'border-brass text-ink-2',
           )}
         >
           <p className="flex-[1_1_220px]">
-            {notice.text}
-            <EnLine>{notice.en}</EnLine>
+            {notice.text} {notice.place && <b className="font-semibold text-brass">{notice.place}</b>}
+            <EnLine>
+              {notice.en} {notice.placeEn}
+            </EnLine>
           </p>
           {notice.failed && result && (
             <Button variant="primary" disabled={sending} onClick={() => send(result)}>
@@ -168,7 +168,8 @@ export default function Leaderboard({ discs, onDiscsChange, result, onSubmitted,
               <En>Retry</En>
             </Button>
           )}
-        </div>
+        </div>,
+        noticeSlot,
       )}
 
       <table className="mt-3 w-full border-collapse text-sm/[1.6]">
