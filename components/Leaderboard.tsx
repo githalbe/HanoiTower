@@ -74,7 +74,13 @@ export default function Leaderboard({ discs, onDiscsChange, result, onSubmitted,
           : res.outcome === 'better'
             ? `${player}'s best record is now ${nowEn}.`
             : `This run (${r.moves} moves, ${seconds(r.ms)}s) is not better than ${player}'s best (${res.bestMoves} moves, ${seconds(res.bestMs)}s), so the ranking stays the same.`;
-      setNotice({ text, en, failed: false });
+      // 5위 밖이면 표에 이름이 없으니 그 까닭도 알려 준다
+      const out = res.place !== null && res.place > RANK_LIMIT;
+      const place =
+        res.place === null ? '' : ` 지금 ${res.place}위예요${out ? `. 표에는 ${RANK_LIMIT}위까지만 보여요.` : '!'}`;
+      const placeEn =
+        res.place === null ? '' : ` Current rank: #${res.place}${out ? ` (the table shows the top ${RANK_LIMIT}).` : '!'}`;
+      setNotice({ text: text + place, en: en + placeEn, failed: false });
       onSubmitted();
       if (discs === r.discs) setReload((n) => n + 1);
       else onDiscsChange(r.discs);
