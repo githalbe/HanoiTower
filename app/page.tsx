@@ -48,8 +48,8 @@ export default function Home() {
       </div>
 
       <footer className="flex flex-wrap justify-center gap-x-4 gap-y-1 border-t border-line pt-4 text-[13px] text-ink-3">
-        <span>기획 / Planning : BrainLove</span>
-        <span>개발 / Development : claude</span>
+        <span>기획 / Planning : goohalbe@gmail.com</span>
+        <span>개발 / Development : Claude</span>
       </footer>
     </div>
   );
