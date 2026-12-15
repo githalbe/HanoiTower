@@ -6,14 +6,15 @@ import { EnLine } from '@/components/ui';
 export default function Home() {
   return (
     <div className="mx-auto flex max-w-[820px] flex-col gap-6 px-3.5 pt-8 pb-12 sm:gap-[30px] sm:px-5 sm:pt-12 sm:pb-16">
-      <header className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <div className="font-mono text-[11px] font-medium uppercase tracking-[.22em] text-brass">Tower of Hanoi</div>
+      <header className="flex items-start justify-between gap-3 sm:gap-4">
+        {/* 좁은 휴대폰에서도 제목은 늘 한 줄. 자리가 모자라면 오른쪽 버튼이 아래로 내려간다 */}
+        <div className="flex shrink-0 flex-col gap-2 whitespace-nowrap">
+          <div className="font-mono text-[11px] font-medium uppercase tracking-[.1em] text-brass sm:tracking-[.22em]">Tower of Hanoi</div>
           <h1 className="font-serif text-[clamp(34px,7vw,52px)] leading-[1.12] font-bold tracking-[-.01em] text-balance">
             하노이탑
           </h1>
         </div>
-        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-1.5 sm:gap-2">
           <MusicButton />
           <HelpButton />
         </div>

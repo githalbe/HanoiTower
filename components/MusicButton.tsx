@@ -49,7 +49,7 @@ export default function MusicButton() {
       aria-label={on ? '배경 음악 끄기 / Music off' : '배경 음악 켜기 / Music on'}
       onClick={toggle}
       className={cn(
-        'flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[3px] border bg-panel px-3 py-1.5 text-sm/[1.6] transition-colors hover:border-ink-3 hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass',
+        'flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[3px] border bg-panel px-2.5 py-1.5 sm:px-3 text-sm/[1.6] transition-colors hover:border-ink-3 hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass',
         on ? 'border-brass text-ink' : 'border-line text-ink-3',
       )}
     >

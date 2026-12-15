@@ -21,7 +21,7 @@ export default function HelpButton() {
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[3px] border border-line bg-panel px-3 py-1.5 text-sm/[1.6] text-ink transition-colors hover:border-ink-3 hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
+        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[3px] border border-line bg-panel px-2.5 py-1.5 sm:px-3 text-sm/[1.6] text-ink transition-colors hover:border-ink-3 hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
       >
         <span
           aria-hidden
@@ -30,7 +30,9 @@ export default function HelpButton() {
           ?
         </span>
         도움말
-        <En>Help</En>
+        <span className="max-sm:sr-only">
+          <En>Help</En>
+        </span>
       </button>
 
       <dialog
